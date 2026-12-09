@@ -1,0 +1,357 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #121214;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    padding: 36px 40px;
+    line-height: 1.5;
+}
+
+h1 {
+    color: #6797f5;
+    font-size: 2rem;
+    letter-spacing: 0.4px;
+    margin: 0 0 12px 0;
+}
+
+h2 {
+    color: #ffffff;
+    font-size: 1.35rem;
+    margin: 22px 0 12px 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #2c303a;
+}
+
+p {
+    margin: 0 0 12px 0;
+}
+
+strong {
+    color: #9bb8f8;
+}
+
+/* Links */
+a {
+    color: #6797f5;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.15s ease;
+}
+
+a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* Navigation Bar */
+nav {
+    background-color: #1b1c20;
+    border: 1px solid #2c303a;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+nav a {
+    color: #ffffff;
+    margin-right: 0;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+nav a:hover {
+    background-color: #262b38;
+    color: #6797f5;
+    text-decoration: none;
+}
+
+/* Sections & Fieldsets */
+section {
+    margin-top: 28px;
+}
+
+fieldset {
+    background-color: #1b1c20;
+    border: 1px solid #2c303a;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    padding: 16px 18px;
+}
+
+legend {
+    color: #6797f5;
+    font-weight: bold;
+    padding: 0 8px;
+}
+
+/* Forms & Inputs */
+form p,
+.field-row {
+    margin-bottom: 14px;
+}
+
+label {
+    display: inline-block;
+    color: #ffffff;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="datetime-local"],
+select {
+    background-color: #121214;
+    color: #ffffff;
+    color-scheme: dark;
+    border: 1px solid #3c4250;
+    border-radius: 5px;
+    padding: 8px 11px;
+    font-size: 0.95rem;
+    min-width: 220px;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #6797f5;
+    box-shadow: 0 0 0 2px rgba(103, 151, 245, 0.25);
+}
+
+input[readonly],
+input:disabled {
+    background-color: #1e2026;
+    color: #b8c0ce;
+    border-color: #2c303a;
+}
+
+/* Buttons */
+button {
+    background-color: #5b8def;
+    color: #ffffff;
+    border: 1px solid #5b8def;
+    border-radius: 5px;
+    padding: 8px 15px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+button:hover {
+    background-color: #4275dc;
+    border-color: #4275dc;
+}
+
+button:active {
+    background-color: #3563c2;
+}
+
+a button {
+    text-decoration: none;
+}
+
+/* Inline controls inside table cells (e.g., Test Drives status update) */
+td form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+}
+
+td select {
+    min-width: 125px;
+    padding: 6px 8px;
+    font-size: 0.9rem;
+}
+
+td button {
+    padding: 6px 11px;
+    font-size: 0.88rem;
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    background-color: #18191d;
+    border: 1px solid #2c303a;
+}
+
+th, td {
+    border: 1px solid #2c303a;
+    padding: 9px 11px;
+    text-align: left;
+    color: #ffffff;
+    font-size: 0.93rem;
+}
+
+th {
+    background-color: #1f2636;
+    color: #6797f5;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+tbody tr:nth-child(even) td {
+    background-color: #15161a;
+}
+
+tbody tr:hover td {
+    background-color: #212530;
+}
+
+/* Helper & Error Text */
+.muted {
+    color: #b8c0ce;
+    font-size: 0.9rem;
+}
+
+.error-text {
+    color: #ff7b7b;
+    font-weight: bold;
+}
+
+/* Home Page Layout */
+.home-top-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 48px;
+}
+
+.home-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-top: 24px;
+}
+
+.home-title {
+    color: #6797f5;
+    font-size: 3.4rem;
+    letter-spacing: 1px;
+    margin: 0 0 14px 0;
+}
+
+.home-welcome {
+    color: #ffffff;
+    font-size: 1.25rem;
+    margin: 0 0 28px 0;
+}
+
+.home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 10px;
+}
+
+.home-btn {
+    display: inline-block;
+    background-color: #5b8def;
+    color: #ffffff;
+    border: 1px solid #5b8def;
+    border-radius: 6px;
+    padding: 12px 22px;
+    font-size: 1rem;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.home-btn:hover {
+    background-color: #4275dc;
+    border-color: #4275dc;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.home-btn-secondary {
+    background-color: #1b1c20;
+    color: #ffffff;
+    border: 1px solid #5b8def;
+}
+
+.home-btn-secondary:hover {
+    background-color: #252c3d;
+    border-color: #7ca4f7;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+/* Mobile Responsive Adjustments */
+@media (max-width: 600px) {
+    body {
+        padding: 18px 16px;
+    }
+
+    nav {
+        gap: 8px 12px;
+        padding: 10px 12px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"],
+    input[type="datetime-local"],
+    select {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    td select {
+        min-width: 0;
+        width: auto;
+    }
+
+    td form {
+        flex-wrap: wrap;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .home-top-bar {
+        margin-bottom: 28px;
+    }
+
+    .home-title {
+        font-size: 2.35rem;
+    }
+
+    .home-welcome {
+        font-size: 1.05rem;
+    }
+
+    .home-actions {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        max-width: 280px;
+    }
+
+    .home-btn {
+        text-align: center;
+    }
+}
