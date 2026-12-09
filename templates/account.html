@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account - DriveNOW</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>DriveNOW Account</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="{{ url_for('inventory') }}">View Inventory</a>
+        {% if role == "Customer" %}
+            <a href="{{ url_for('test_drives') }}">Schedule Test Drive</a>
+        {% elif role == "SalesRep" %}
+            <a href="{{ url_for('test_drives') }}">View All Test Drives</a>
+            <a href="{{ url_for('sales') }}">View All Sales</a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+
+    <p><strong>Name:</strong> {{ user["user_first_name"] }} {{ user["user_last_name"] }}</p>
+    <p><strong>Email:</strong> {{ user["user_email"] }}</p>
+
+    {% if role == "Customer" %}
+        <section>
+            <h2>My Test Drives</h2>
+            <p>
+                <a href="{{ url_for('test_drives') }}">
+                    <button type="button">Schedule Test Drive</button>
+                </a>
+            </p>
+
+            {% if test_drives %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Scheduled Time</th>
+                            <th>Status</th>
+                            <th>Sales Rep</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in test_drives %}
+                            <tr>
+                                <td>{{ drive["inventory_car_year"] }} {{ drive["inventory_car_make"] }} {{ drive["inventory_car_model"] }}</td>
+                                <td>{{ drive["test_drive_scheduled_time"] | us_date }}</td>
+                                <td>{{ drive["test_drive_status"] }}</td>
+                                <td>
+                                    {% if drive["rep_first"] %}
+                                        {{ drive["rep_first"] }} {{ drive["rep_last"] }}
+                                    {% else %}
+                                        Unassigned
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>You have no test drives scheduled yet.</p>
+            {% endif %}
+        </section>
+
+        <section>
+            <h2>My Vehicle Purchases</h2>
+
+            {% if purchases %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Purchase Date</th>
+                            <th>Vehicle</th>
+                            <th>Color</th>
+                            <th>Body Style</th>
+                            <th>Mileage</th>
+                            <th>VIN</th>
+                            <th>Sales Rep</th>
+                            <th>Payment Type</th>
+                            <th>Down Payment</th>
+                            <th>Monthly Payment</th>
+                            <th>Term (Months)</th>
+                            <th>Total Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in purchases %}
+                            <tr>
+                                <td>{{ item["sale_date"] | us_date }}</td>
+                                <td>{{ item["inventory_car_year"] }} {{ item["inventory_car_make"] }} {{ item["inventory_car_model"] }}</td>
+                                <td>{{ item["inventory_car_color"] or "N/A" }}</td>
+                                <td>{{ item["car_type_body_style"] or "N/A" }}</td>
+                                <td>
+                                    {% if item["inventory_car_mileage"] is not none %}
+                                        {{ "{:,}".format(item["inventory_car_mileage"]) }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>{{ item["inventory_car_vin"] }}</td>
+                                <td>{{ item["rep_first"] }} {{ item["rep_last"] }}</td>
+                                <td>{{ item["sale_payment_type"] }}</td>
+                                <td>
+                                    {% if item["sale_down_payment"] is not none %}
+                                        ${{ "%.2f"|format(item["sale_down_payment"]) }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item["sale_monthly_payment"] is not none %}
+                                        ${{ "%.2f"|format(item["sale_monthly_payment"]) }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item["sale_term_months"] is not none %}
+                                        {{ item["sale_term_months"] }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>${{ "%.2f"|format(item["sale_price"]) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>You have not purchased any vehicles yet.</p>
+            {% endif %}
+        </section>
+
+    {% elif role == "SalesRep" %}
+        <section>
+            <h2>My Test Drives</h2>
+
+            {% if test_drives %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Color</th>
+                            <th>VIN</th>
+                            <th>Scheduled Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in test_drives %}
+                            <tr>
+                                <td>{{ drive["test_drive_id"] }}</td>
+                                <td>{{ drive["customer_first"] }} {{ drive["customer_last"] }} ({{ drive["customer_email"] }})</td>
+                                <td>{{ drive["inventory_car_year"] }} {{ drive["inventory_car_make"] }} {{ drive["inventory_car_model"] }}</td>
+                                <td>{{ drive["inventory_car_color"] or "N/A" }}</td>
+                                <td>{{ drive["inventory_car_vin"] }}</td>
+                                <td>{{ drive["test_drive_scheduled_time"] | us_date }}</td>
+                                <td>{{ drive["test_drive_status"] }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No test drives are assigned to you yet.</p>
+            {% endif %}
+        </section>
+
+        <section>
+            <h2>My Sales</h2>
+
+            {% if sales %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sale ID</th>
+                            <th>Date</th>
+                            <th>Vehicle</th>
+                            <th>Color</th>
+                            <th>Body Style</th>
+                            <th>Mileage</th>
+                            <th>VIN</th>
+                            <th>Customer</th>
+                            <th>Payment Type</th>
+                            <th>Down Payment</th>
+                            <th>Monthly Payment</th>
+                            <th>Term (Months)</th>
+                            <th>Sale Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in sales %}
+                            <tr>
+                                <td>{{ sale["sale_id"] }}</td>
+                                <td>{{ sale["sale_date"] | us_date }}</td>
+                                <td>{{ sale["inventory_car_year"] }} {{ sale["inventory_car_make"] }} {{ sale["inventory_car_model"] }}</td>
+                                <td>{{ sale["inventory_car_color"] or "N/A" }}</td>
+                                <td>{{ sale["car_type_body_style"] or "N/A" }}</td>
+                                <td>
+                                    {% if sale["inventory_car_mileage"] is not none %}
+                                        {{ "{:,}".format(sale["inventory_car_mileage"]) }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>{{ sale["inventory_car_vin"] }}</td>
+                                <td>{{ sale["customer_first"] }} {{ sale["customer_last"] }} ({{ sale["customer_email"] }})</td>
+                                <td>{{ sale["sale_payment_type"] }}</td>
+                                <td>
+                                    {% if sale["sale_down_payment"] is not none %}
+                                        ${{ "%.2f"|format(sale["sale_down_payment"]) }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if sale["sale_monthly_payment"] is not none %}
+                                        ${{ "%.2f"|format(sale["sale_monthly_payment"]) }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if sale["sale_term_months"] is not none %}
+                                        {{ sale["sale_term_months"] }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>${{ "%.2f"|format(sale["sale_price"]) }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>You have not recorded any sales yet.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+</body>
+</html>

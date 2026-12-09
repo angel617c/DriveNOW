@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Sale - DriveNOW</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>DriveNOW</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/sales">Back to Sales</a>
+    </nav>
+
+    <h2>Log Sale</h2>
+
+    <form id="log-sale-form" method="POST" action="{{ url_for('log_sale') }}">
+        <fieldset>
+            <legend>Vehicle Information</legend>
+            <div class="field-row">
+                <label for="inventory_car_id">Enter Vehicle ID</label><br>
+                <input type="number" min="1" step="1" id="inventory_car_id" name="inventory_car_id" required>
+            </div>
+
+            <div id="car-info-container">
+                <p class="muted">Enter a Vehicle ID to view vehicle details.</p>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Customer Information</legend>
+            <div class="field-row">
+                <label for="customer_lookup_id">Customer ID (optional if searching by name)</label><br>
+                <input type="number" min="1" step="1" id="customer_lookup_id">
+            </div>
+
+            <div class="field-row">
+                <label for="customer_lookup_name">Or Customer Name</label><br>
+                <input type="text" id="customer_lookup_name" placeholder="First or last name">
+            </div>
+
+            <input type="hidden" id="customer_id" name="customer_id">
+
+            <div id="customer-info-container">
+                <p class="muted">Enter a Customer ID or name to match a customer.</p>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Sale &amp; Payment Details</legend>
+            <div class="field-row">
+                <label for="sale_date">Sale Date</label><br>
+                <input type="date" id="sale_date" name="sale_date" required>
+            </div>
+
+            <div class="field-row">
+                <label for="sale_payment_type">Payment Type</label><br>
+                <select id="sale_payment_type" name="sale_payment_type" required>
+                    <option value="Cash">Cash</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Lease">Lease</option>
+                </select>
+            </div>
+
+            <div id="cash-section">
+                <div class="field-row">
+                    <label for="cash_price">Sale Price ($)</label><br>
+                    <input type="number" step="0.01" min="0" id="cash_price" name="sale_price" required>
+                </div>
+            </div>
+
+            <div id="plan-section" style="display: none;">
+                <div class="field-row">
+                    <label for="down_payment">Down Payment ($)</label><br>
+                    <input type="number" step="0.01" min="0" id="down_payment" name="down_payment" value="0" disabled>
+                </div>
+
+                <div class="field-row">
+                    <label for="monthly_payment">Monthly Payment ($)</label><br>
+                    <input type="number" step="0.01" min="0" id="monthly_payment" name="monthly_payment" value="0" disabled>
+                </div>
+
+                <div class="field-row">
+                    <label for="term_months">Term (Months)</label><br>
+                    <input type="number" step="1" min="1" id="term_months" name="term_months" value="36" disabled>
+                </div>
+
+                <div class="field-row">
+                    <label for="calculated_price">Calculated Sale Price ($)</label><br>
+                    <input type="number" step="0.01" min="0" id="calculated_price" name="calculated_price_ignored" readonly disabled>
+                </div>
+            </div>
+        </fieldset>
+
+        <button type="submit">Log Sale</button>
+    </form>
+
+    <script>
+        const carsById = {
+            {% for car in all_cars %}
+            {{ car["inventory_car_id"] }}: {
+                id: {{ car["inventory_car_id"] }},
+                year: {{ car["inventory_car_year"] | tojson }},
+                make: {{ car["inventory_car_make"] | tojson }},
+                model: {{ car["inventory_car_model"] | tojson }},
+                color: {{ (car["inventory_car_color"] or "") | tojson }},
+                bodyStyle: {{ (car["car_type_body_style"] or "") | tojson }},
+                mileage: {{ (car["inventory_car_mileage"] if car["inventory_car_mileage"] is not none else "") | tojson }},
+                price: {{ car["inventory_car_price"] | tojson }},
+                vin: {{ car["inventory_car_vin"] | tojson }},
+                status: {{ car["inventory_car_status"] | tojson }}
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        };
+
+        const customers = [
+            {% for cust in customers %}
+            {
+                id: {{ cust["user_id"] }},
+                firstName: {{ (cust["user_first_name"] or "") | tojson }},
+                lastName: {{ (cust["user_last_name"] or "") | tojson }},
+                email: {{ (cust["user_email"] or "") | tojson }}
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        const carIdInput = document.getElementById("inventory_car_id");
+        const carInfoContainer = document.getElementById("car-info-container");
+
+        function renderCarInfo() {
+            const rawId = carIdInput.value.trim();
+            if (!rawId) {
+                carInfoContainer.innerHTML = '<p class="muted">Enter a Vehicle ID to view vehicle details.</p>';
+                return;
+            }
+
+            const car = carsById[Number(rawId)];
+            if (!car) {
+                carInfoContainer.innerHTML = '<p class="error-text">No vehicle found with ID ' + rawId + '.</p>';
+                return;
+            }
+
+            const formattedPrice = Number(car.price).toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            const formattedMileage = car.mileage !== "" ? Number(car.mileage).toLocaleString("en-US") : "N/A";
+            const statusNote = car.status !== "Available"
+                ? '<p class="error-text">Status: ' + car.status + ' (cannot log a sale for this vehicle)</p>'
+                : '<p class="muted">Status: Available</p>';
+
+            carInfoContainer.innerHTML =
+                statusNote +
+                "<table>" +
+                "<thead><tr>" +
+                "<th>Year</th><th>Make</th><th>Model</th><th>Color</th><th>Body Style</th><th>Mileage</th><th>Price</th><th>VIN</th>" +
+                "</tr></thead>" +
+                "<tbody><tr>" +
+                "<td>" + car.year + "</td>" +
+                "<td>" + car.make + "</td>" +
+                "<td>" + car.model + "</td>" +
+                "<td>" + (car.color || "N/A") + "</td>" +
+                "<td>" + (car.bodyStyle || "N/A") + "</td>" +
+                "<td>" + formattedMileage + "</td>" +
+                "<td>$" + formattedPrice + "</td>" +
+                "<td>" + car.vin + "</td>" +
+                "</tr></tbody></table>";
+        }
+
+        carIdInput.addEventListener("input", renderCarInfo);
+
+        const custIdInput = document.getElementById("customer_lookup_id");
+        const custNameInput = document.getElementById("customer_lookup_name");
+        const hiddenCustIdInput = document.getElementById("customer_id");
+        const custInfoContainer = document.getElementById("customer-info-container");
+
+        function renderCustomerTable(matches) {
+            let rowsHtml = "";
+            matches.forEach((c) => {
+                rowsHtml +=
+                    "<tr>" +
+                    "<td>" + c.id + "</td>" +
+                    "<td>" + c.firstName + " " + c.lastName + "</td>" +
+                    "<td>" + (c.email || "N/A") + "</td>" +
+                    '<td><button type="button" onclick="selectCustomer(' + c.id + ')">Select</button></td>' +
+                    "</tr>";
+            });
+
+            custInfoContainer.innerHTML =
+                "<table>" +
+                "<thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Action</th></tr></thead>" +
+                "<tbody>" + rowsHtml + "</tbody></table>";
+        }
+
+        window.selectCustomer = function(id) {
+            const match = customers.find((c) => c.id === id);
+            if (!match) return;
+            hiddenCustIdInput.value = match.id;
+            custIdInput.value = match.id;
+            custNameInput.value = match.firstName + " " + match.lastName;
+            custInfoContainer.innerHTML =
+                "<p><strong>Selected Customer:</strong> " +
+                match.firstName + " " + match.lastName +
+                " (ID: " + match.id +
+                (match.email ? " | " + match.email : "") +
+                ")</p>";
+        };
+
+        function handleCustomerIdLookup() {
+            const rawId = custIdInput.value.trim();
+            hiddenCustIdInput.value = "";
+
+            if (!rawId) {
+                handleCustomerNameLookup();
+                return;
+            }
+
+            const match = customers.find((c) => c.id === Number(rawId));
+            if (match) {
+                hiddenCustIdInput.value = match.id;
+                custInfoContainer.innerHTML =
+                    "<p><strong>Customer Matched:</strong> " +
+                    match.firstName + " " + match.lastName +
+                    " (ID: " + match.id +
+                    (match.email ? " | " + match.email : "") +
+                    ")</p>";
+            } else {
+                custInfoContainer.innerHTML = '<p class="error-text">No customer found with ID ' + rawId + '.</p>';
+            }
+        }
+
+        function handleCustomerNameLookup() {
+            const query = custNameInput.value.trim().toLowerCase();
+            hiddenCustIdInput.value = "";
+
+            if (!query) {
+                custInfoContainer.innerHTML = '<p class="muted">Enter a Customer ID or name to match a customer.</p>';
+                return;
+            }
+
+            const matches = customers.filter((c) => {
+                const full = (c.firstName + " " + c.lastName).toLowerCase();
+                return full.includes(query) || c.firstName.toLowerCase().includes(query) || c.lastName.toLowerCase().includes(query);
+            });
+
+            if (matches.length === 0) {
+                custInfoContainer.innerHTML = '<p class="error-text">No customer found matching "' + custNameInput.value + '".</p>';
+            } else if (matches.length === 1) {
+                selectCustomer(matches[0].id);
+            } else {
+                renderCustomerTable(matches);
+            }
+        }
+
+        custIdInput.addEventListener("input", handleCustomerIdLookup);
+        custNameInput.addEventListener("input", handleCustomerNameLookup);
+
+        const paymentTypeSelect = document.getElementById("sale_payment_type");
+        const cashSection = document.getElementById("cash-section");
+        const planSection = document.getElementById("plan-section");
+        const cashPriceInput = document.getElementById("cash_price");
+        const downPaymentInput = document.getElementById("down_payment");
+        const monthlyPaymentInput = document.getElementById("monthly_payment");
+        const termMonthsInput = document.getElementById("term_months");
+        const calculatedPriceInput = document.getElementById("calculated_price");
+
+        function updatePaymentFields() {
+            const mode = paymentTypeSelect.value;
+            if (mode === "Cash") {
+                cashSection.style.display = "block";
+                planSection.style.display = "none";
+
+                cashPriceInput.disabled = false;
+                cashPriceInput.required = true;
+                cashPriceInput.name = "sale_price";
+
+                downPaymentInput.disabled = true;
+                monthlyPaymentInput.disabled = true;
+                termMonthsInput.disabled = true;
+                calculatedPriceInput.disabled = true;
+                calculatedPriceInput.required = false;
+                calculatedPriceInput.name = "calculated_price_ignored";
+            } else {
+                cashSection.style.display = "none";
+                planSection.style.display = "block";
+
+                cashPriceInput.disabled = true;
+                cashPriceInput.required = false;
+                cashPriceInput.name = "cash_price_ignored";
+
+                downPaymentInput.disabled = false;
+                monthlyPaymentInput.disabled = false;
+                termMonthsInput.disabled = false;
+                calculatedPriceInput.disabled = false;
+                calculatedPriceInput.required = true;
+                calculatedPriceInput.name = "sale_price";
+                recalculatePlanPrice();
+            }
+        }
+
+        function recalculatePlanPrice() {
+            const down = parseFloat(downPaymentInput.value) || 0;
+            const monthly = parseFloat(monthlyPaymentInput.value) || 0;
+            const months = parseInt(termMonthsInput.value, 10) || 0;
+            calculatedPriceInput.value = (down + monthly * months).toFixed(2);
+        }
+
+        paymentTypeSelect.addEventListener("change", updatePaymentFields);
+        [downPaymentInput, monthlyPaymentInput, termMonthsInput].forEach((input) => {
+            input.addEventListener("input", recalculatePlanPrice);
+        });
+
+        document.getElementById("log-sale-form").addEventListener("submit", function(event) {
+            const car = carsById[Number(carIdInput.value.trim())];
+            if (!car || car.status !== "Available") {
+                event.preventDefault();
+                alert("Please enter an available Vehicle ID before logging the sale.");
+                return;
+            }
+            if (!hiddenCustIdInput.value) {
+                event.preventDefault();
+                alert("Please match and select a valid customer before logging the sale.");
+            }
+        });
+
+        updatePaymentFields();
+    </script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Drives - DriveNOW</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>DriveNOW</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/inventory">View Inventory</a>
+        {% if role == "SalesRep" %}
+            <a href="{{ url_for('sales') }}">View Sales</a>
+        {% endif %}
+    </nav>
+
+    {% if role == "Customer" %}
+        <h2>Request a Test Drive</h2>
+        <form method="POST" action="/test-drives">
+            <p>
+                <label for="inventory_car_id">Select Vehicle</label><br>
+                <select id="inventory_car_id" name="inventory_car_id" required>
+                    {% for car in available_cars %}
+                        <option
+                            value="{{ car['inventory_car_id'] }}"
+                            {% if selected_car_id == car["inventory_car_id"] %}selected{% endif %}
+                        >
+                            {{ car["inventory_car_year"] }} {{ car["inventory_car_make"] }} {{ car["inventory_car_model"] }} (${{ "%.2f"|format(car["inventory_car_price"]) }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="test_drive_scheduled_time">Preferred Date &amp; Time</label><br>
+                <input type="datetime-local" id="test_drive_scheduled_time" name="test_drive_scheduled_time" required>
+            </p>
+            <button type="submit">Request Test Drive</button>
+        </form>
+
+        <h2>My Test Drives</h2>
+        {% if drives %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Vehicle</th>
+                        <th>Scheduled Time</th>
+                        <th>Status</th>
+                        <th>Sales Rep</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in drives %}
+                        <tr>
+                            <td>{{ drive["inventory_car_year"] }} {{ drive["inventory_car_make"] }} {{ drive["inventory_car_model"] }}</td>
+                            <td>{{ drive["test_drive_scheduled_time"] | us_date }}</td>
+                            <td>{{ drive["test_drive_status"] }}</td>
+                            <td>
+                                {% if drive["rep_first"] %}
+                                    {{ drive["rep_first"] }} {{ drive["rep_last"] }}
+                                {% else %}
+                                    Unassigned
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if drive["test_drive_status"] not in ("Cancelled", "Completed") %}
+                                    <form method="POST" action="/test-drives" style="display:inline;">
+                                        <input type="hidden" name="action" value="cancel">
+                                        <input type="hidden" name="test_drive_id" value="{{ drive['test_drive_id'] }}">
+                                        <button type="submit">Cancel</button>
+                                    </form>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>You have no test drives yet.</p>
+        {% endif %}
+
+    {% elif role == "SalesRep" %}
+        {% if selected_car %}
+            <h2>
+                Test Drives for {{ selected_car["inventory_car_year"] }}
+                {{ selected_car["inventory_car_make"] }}
+                {{ selected_car["inventory_car_model"] }}
+                (VIN: {{ selected_car["inventory_car_vin"] }})
+            </h2>
+            <p><a href="{{ url_for('test_drives') }}">View All Test Drives</a></p>
+        {% else %}
+            <h2>All Test Drives</h2>
+        {% endif %}
+
+        {% if drives %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Vehicle</th>
+                        <th>Scheduled Time</th>
+                        <th>Status</th>
+                        <th>Assigned Rep</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in drives %}
+                        <tr>
+                            <td>{{ drive["test_drive_id"] }}</td>
+                            <td>{{ drive["customer_first"] }} {{ drive["customer_last"] }} ({{ drive["customer_email"] }})</td>
+                            <td>{{ drive["inventory_car_year"] }} {{ drive["inventory_car_make"] }} {{ drive["inventory_car_model"] }}</td>
+                            <td>{{ drive["test_drive_scheduled_time"] | us_date }}</td>
+                            <td>{{ drive["test_drive_status"] }}</td>
+                            <td>
+                                {% if drive["rep_first"] %}
+                                    {{ drive["rep_first"] }} {{ drive["rep_last"] }}
+                                {% else %}
+                                    Unassigned
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" action="/test-drives">
+                                    <input type="hidden" name="test_drive_id" value="{{ drive['test_drive_id'] }}">
+                                    {% if selected_car_id %}
+                                        <input type="hidden" name="car_id" value="{{ selected_car_id }}">
+                                    {% endif %}
+                                    <select name="test_drive_status">
+                                        <option value="Confirmed" {% if drive["test_drive_status"] == "Confirmed" %}selected{% endif %}>Confirmed</option>
+                                        <option value="Completed" {% if drive["test_drive_status"] == "Completed" %}selected{% endif %}>Completed</option>
+                                        <option value="Cancelled" {% if drive["test_drive_status"] == "Cancelled" %}selected{% endif %}>Cancelled</option>
+                                    </select>
+                                    <button type="submit">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No test drives found.</p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>

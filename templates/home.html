@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveNOW</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% if session.get("user_id") %}
+        <div class="home-top-bar">
+            <a href="/account" class="home-btn home-btn-secondary">Account</a>
+            <a href="/logout" class="home-btn home-btn-secondary">Logout</a>
+        </div>
+
+        <main class="home-hero">
+            <h1 class="home-title">DriveNOW</h1>
+            <p class="home-welcome">
+                Welcome back, {{ session.get("user_first_name") or session.get("user_email") }}
+            </p>
+
+            <div class="home-actions">
+                <a href="/inventory" class="home-btn">View Inventory</a>
+                <a href="/test-drives" class="home-btn home-btn-secondary">View Test Drives</a>
+                {% if session.get("user_role") == "SalesRep" %}
+                    <a href="/sales" class="home-btn home-btn-secondary">View Sales</a>
+                {% endif %}
+            </div>
+        </main>
+    {% else %}
+        <div class="home-top-bar">
+            <a href="/login" class="home-btn home-btn-secondary">Login</a>
+            <a href="/signup" class="home-btn">SignUp</a>
+        </div>
+
+        <main class="home-hero">
+            <h1 class="home-title">DriveNOW</h1>
+
+            <div class="home-actions">
+                <a href="/inventory" class="home-btn">View Inventory</a>
+            </div>
+        </main>
+    {% endif %}
+</body>
+</html>

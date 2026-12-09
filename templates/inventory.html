@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveNow Inventory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Inventory</h1>
+    <nav>
+    <a href="/">Home</a>
+    {% if role == "SalesRep" %}
+        <a href="{{ url_for('test_drives') }}">View Test Drives</a>
+        <a href="{{ url_for('sales') }}">View Sales</a>
+    {% elif role == "Customer" %}
+        <a href="{{ url_for('test_drives') }}">Schedule Test Drive</a>
+    {% endif %}
+    </nav>
+    <table>
+        <tr>
+            <th>Vehicle ID</th>
+            <th>Year</th>
+            <th>Make</th>
+            <th>Model</th>
+            <th>Color</th>
+            <th>Body Style</th>
+            <th>Mileage</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>VIN</th>
+            <th>Action</th>
+        </tr>
+
+        {% for row in rows %}
+        <tr>
+            <td>{{ row["inventory_car_id"] }}</td>
+            <td>{{ row["inventory_car_year"] }}</td>
+            <td>{{ row["inventory_car_make"] }}</td>
+            <td>{{ row["inventory_car_model"] }}</td>
+            <td>{{ row["inventory_car_color"] or "N/A" }}</td>
+            <td>{{ row["car_type_body_style"] }}</td>
+            <td>{{ row["inventory_car_mileage"] }}</td>
+            <td>${{ "%.2f"|format(row["inventory_car_price"]) }}</td>
+            <td>{{ row["inventory_car_status"] }}</td>
+            <td>{{ row["inventory_car_vin"] }}</td>
+            <td>
+                {% if role == "SalesRep" %}
+                    <a href="{{ url_for('test_drives', car_id=row['inventory_car_id']) }}">
+                        <button type="button">View Test Drives</button>
+                    </a>
+                {% elif row["inventory_car_status"] == "Available" %}
+                    <a href="{{ url_for('test_drives', car_id=row['inventory_car_id']) }}">
+                        <button type="button">Schedule Test Drive</button>
+                    </a>
+                {% else %}
+                    Unavailable
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales - DriveNOW</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>DriveNOW</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="{{ url_for('inventory') }}">View Inventory</a>
+        <a href="{{ url_for('test_drives') }}">View Test Drives</a>
+    </nav>
+
+    <h2>Sales</h2>
+    <p>
+        <a href="{{ url_for('log_sale') }}">
+            <button type="button">Log Sale</button>
+        </a>
+    </p>
+
+    {% if sales %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Sale ID</th>
+                    <th>Date</th>
+                    <th>Vehicle</th>
+                    <th>Color</th>
+                    <th>Body Style</th>
+                    <th>Mileage</th>
+                    <th>VIN</th>
+                    <th>Customer</th>
+                    <th>Sales Rep</th>
+                    <th>List Price</th>
+                    <th>Payment Type</th>
+                    <th>Down Payment</th>
+                    <th>Monthly Payment</th>
+                    <th>Term (Months)</th>
+                    <th>Sale Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in sales %}
+                    <tr>
+                        <td>{{ sale["sale_id"] }}</td>
+                        <td>{{ sale["sale_date"] | us_date }}</td>
+                        <td>{{ sale["inventory_car_year"] }} {{ sale["inventory_car_make"] }} {{ sale["inventory_car_model"] }}</td>
+                        <td>{{ sale["inventory_car_color"] or "N/A" }}</td>
+                        <td>{{ sale["car_type_body_style"] or "N/A" }}</td>
+                        <td>
+                            {% if sale["inventory_car_mileage"] is not none %}
+                                {{ "{:,}".format(sale["inventory_car_mileage"]) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>{{ sale["inventory_car_vin"] }}</td>
+                        <td>{{ sale["customer_first"] }} {{ sale["customer_last"] }} ({{ sale["customer_email"] }})</td>
+                        <td>{{ sale["rep_first"] }} {{ sale["rep_last"] }}</td>
+                        <td>
+                            {% if sale["list_price"] is not none %}
+                                ${{ "%.2f"|format(sale["list_price"]) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>{{ sale["sale_payment_type"] }}</td>
+                        <td>
+                            {% if sale["sale_down_payment"] is not none %}
+                                ${{ "%.2f"|format(sale["sale_down_payment"]) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sale["sale_monthly_payment"] is not none %}
+                                ${{ "%.2f"|format(sale["sale_monthly_payment"]) }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sale["sale_term_months"] is not none %}
+                                {{ sale["sale_term_months"] }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>${{ "%.2f"|format(sale["sale_price"]) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No sales logged yet.</p>
+    {% endif %}
+</body>
+</html>
