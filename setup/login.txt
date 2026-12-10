@@ -1,0 +1,8 @@
+customer.one@email.com
+password123
+
+customer.two@email.com
+password123
+
+salesrep.one@email.com
+sales123
