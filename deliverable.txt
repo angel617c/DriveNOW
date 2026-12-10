@@ -1,0 +1,12 @@
+Hosted Website Link
+https://angelc617.pythonanywhere.com/
+
+Sample Logins
+customer.one@email.com
+password123
+
+customer.two@email.com
+password123
+
+salesrep.one@email.com
+sales123
