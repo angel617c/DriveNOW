@@ -5,8 +5,7 @@ from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-#this is for the login
-app.secret_key = "dev-secret-change-later"
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-later")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "drivenow.db")
